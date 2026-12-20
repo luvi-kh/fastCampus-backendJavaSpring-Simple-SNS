@@ -15,8 +15,13 @@ docker compose up -d
 echo "3. 기존 실행 중인 애플리케이션 종료 중..."
 pkill -f "simple-sns" || true
 
+echo "3-1. Redis 캐시 초기화 중..."
+docker exec -i simple-sns-redis redis-cli FLUSHALL
+
 echo "4. Gradle 빌드 진행 중..."
-./gradlew clean bootJar -x test
+#./gradlew clean bootJar -x test
+# 변경 (프론트엔드 설치/빌드 건너뛰기)
+./gradlew bootJar -x test -x npmInstall -x npmBuild
 
 echo "5. 애플리케이션 실행 중..."
 JAR_PATH=$(find build/libs -name "*.jar" ! -name "*-plain.jar" | head -n 1)

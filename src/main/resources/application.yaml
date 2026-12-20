@@ -5,17 +5,23 @@ spring:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:simple_sns}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
-    platform: postgres
     driver-class-name: org.postgresql.Driver
 
   jpa:
     database: postgresql
     hibernate:
       ddl-auto: update
+    defer-datasource-initialization: true
     properties:
       hibernate:
         format_sql: true
     show-sql: true
+
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      data-locations: classpath:data.sql
 
   redis:
     url: redis://${REDIS_HOST:localhost}:${REDIS_PORT:6379}
@@ -35,6 +41,8 @@ spring:
       bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
       key-serializer: org.apache.kafka.common.serialization.IntegerSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        enable.idempotence: false
     topic:
       notification: ${KAFKA_TOPIC_NOTIFICATION:notification}
 
@@ -42,3 +50,7 @@ jwt:
   secret-key: ${JWT_SECRET_KEY:fast-campus.simple_sns_2022_secret_key}
   token:
     expired-time-ms: ${JWT_EXPIRED_TIME_MS:2592000000}
+
+logging:
+  level:
+    org.springframework.jdbc.datasource.init: DEBUG

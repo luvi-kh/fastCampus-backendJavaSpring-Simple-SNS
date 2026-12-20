@@ -1,0 +1,2 @@
+# redis cache clear
+docker exec -it simple-sns-redis redis-cli FLUSHALL
